@@ -35,20 +35,24 @@ async def pro_connect_authorize_url(request: Request):
     redirect_uri = request.url_for("callback")
 
     # ACR values for 2FA requirement
-    acr_values = " ".join([
-        "eidas2",
-        "eidas3",
-        "eidas0-mfa",
-        "eidas1-mfa",
-    ])
+    acr_values = " ".join(
+        [
+            "eidas2",
+            "eidas3",
+            "eidas0-mfa",
+            "eidas1-mfa",
+        ]
+    )
 
     # Claims parameter to request acr as essential in id_token
-    claims = json.dumps({
-        "id_token": {
-            "acr": {"essential": True},
-            "amr": {"essential": True},
+    claims = json.dumps(
+        {
+            "id_token": {
+                "acr": {"essential": True},
+                "amr": {"essential": True},
+            }
         }
-    })
+    )
 
     authorize_url = await pro_connect_provider.proconnect.authorize_redirect(
         request, redirect_uri, acr_values=acr_values, claims=claims
@@ -71,8 +75,8 @@ async def callback(request: Request):
         # Store the user info in the session, it'll be used when logging out from ProConnect.
         userinfo = await pro_connect_provider.userinfo(token=token)
 
-        amr = token['userinfo'].get('amr', [])
-        if 'mfa' not in amr:
+        amr = token["userinfo"].get("amr", [])
+        if "mfa" not in amr:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Multi-factor authentication (MFA) is required.",

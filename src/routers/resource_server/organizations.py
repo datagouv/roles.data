@@ -19,10 +19,14 @@ router = APIRouter(
 
 @router.get("/groups", response_model=list[OrganisationGroupResponse])
 async def get_my_groups(
-    acting_user_organization_siret: Siret = Depends(get_acting_user_organization_siret_from_proconnect_token),
+    acting_user_organization_siret: Siret = Depends(
+        get_acting_user_organization_siret_from_proconnect_token
+    ),
     groups_service: GroupsService = Depends(get_groups_service),
 ):
     """
     Recherche les groupes d'une organisation, avec son SIRET.
     """
-    return await groups_service.search_groups_by_organisation_siret(siret=acting_user_organization_siret)
+    return await groups_service.search_groups_by_organisation_siret(
+        siret=acting_user_organization_siret
+    )

@@ -19,9 +19,10 @@ class AdminWriteRepository:
         self.admin_email = admin_email
 
         # extra safety check. All Admin Repositories should never be instantiated without an admin email
-        if not self.admin_email or not get_web_admin_permissions(
-            str(self.admin_email)
-        ).is_super_admin:
+        if (
+            not self.admin_email
+            or not get_web_admin_permissions(str(self.admin_email)).is_super_admin
+        ):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="User is not authorized to perform admin operations.",

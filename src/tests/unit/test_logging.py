@@ -41,9 +41,7 @@ async def test_http_exception_logs_detail(caplog):
 
 
 @pytest.mark.asyncio
-async def test_http_exception_anonymizes_email_in_logs_and_sentry(
-    caplog, monkeypatch
-):
+async def test_http_exception_anonymizes_email_in_logs_and_sentry(caplog, monkeypatch):
     captured_exceptions = []
     request = Request(
         {

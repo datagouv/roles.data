@@ -22,12 +22,13 @@ def _normalize_text(value: str) -> str:
     )
 
 
-def _filter_and_sort(records, search, text_field, sort_by, sort_direction):
+def _filter_and_sort(records, search, text_fields, sort_by, sort_direction):
     search = _normalize_text(search.strip())
     matching_records = [
         record
         for record in records
-        if search in str(record["id"]) or search in _normalize_text(record[text_field])
+        if search in str(record["id"])
+        or any(search in _normalize_text(record[field]) for field in text_fields)
     ]
 
     def sort_key(record):
@@ -84,7 +85,9 @@ class AdminReadService:
         sort_direction: SortDirection = "asc",
     ):
         groups = await self.admin_read_repository.read_groups()
-        return _filter_and_sort(groups, search, "name", sort_by, sort_direction)
+        return _filter_and_sort(
+            groups, search, ("name", "organisation_siret"), sort_by, sort_direction
+        )
 
     async def get_group_details(
         self,
@@ -140,7 +143,7 @@ class AdminReadService:
         """
         records = await self.admin_read_repository.read_users()
         matching_users = _filter_and_sort(
-            records, search, "email", sort_by, sort_direction
+            records, search, ("email",), sort_by, sort_direction
         )
         pagination = build_pagination(page, size, len(matching_users))
 

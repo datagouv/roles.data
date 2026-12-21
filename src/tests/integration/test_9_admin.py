@@ -9,7 +9,13 @@ import pytest
 from src.config import settings
 from src.repositories.admin.admin_read_repository import AdminReadRepository
 from src.repositories.users_in_group import UsersInGroupRepository
-from src.tests.helpers import create_group, get_group, mock_session, random_user
+from src.tests.helpers import (
+    DINUM_SIRET,
+    create_group,
+    get_group,
+    mock_session,
+    random_user,
+)
 
 
 def test_admin_users_list_shows_group_tags(client):
@@ -242,6 +248,8 @@ def admin_list(request, monkeypatch):
         {
             "id": 2,
             "name": "Équipe Été & Données + 100%",
+            "organisation_name": "DINUM",
+            "organisation_siret": DINUM_SIRET,
             "email": "Équipe.Été+100%@example.com",
             "user_count": 2,
             "created_at": datetime(2026, 2, 1, 12, tzinfo=timezone.utc),
@@ -250,6 +258,8 @@ def admin_list(request, monkeypatch):
         {
             "id": 10,
             "name": "alpha",
+            "organisation_name": "La Poste",
+            "organisation_siret": "35600000000048",
             "email": "alpha@example.com",
             "user_count": 10,
             "created_at": datetime(2026, 2, 1, 13, tzinfo=timezone.utc),
@@ -258,15 +268,14 @@ def admin_list(request, monkeypatch):
         {
             "id": 21,
             "name": "zulu",
+            "organisation_name": "DINUM",
+            "organisation_siret": DINUM_SIRET,
             "email": "zulu@example.com",
             "user_count": 1,
             "created_at": datetime(2026, 1, 31, tzinfo=timezone.utc),
             "updated_at": datetime(2026, 3, 1, 10, tzinfo=timezone.utc),
         },
     ]
-    for record in records:
-        record.update(organisation_name="DINUM", organisation_siret="13002526500013")
-
     monkeypatch.setattr(
         AdminReadRepository, f"read_{request.param}", AsyncMock(return_value=records)
     )
@@ -311,6 +320,16 @@ def test_admin_lists_search(client, admin_list, search, expected_ids):
         group_lookup.assert_awaited_once_with(expected_ids)
         if 2 in expected_ids:
             assert 'href="/admin/groups/50"' in response.text
+
+
+@pytest.mark.parametrize("search", ["025265", DINUM_SIRET])
+def test_admin_siret_search_only_matches_groups(client, admin_list, search):
+    resource, _ = admin_list
+    response = client.get(f"/admin/{resource}/", params={"search": search})
+
+    assert response.status_code == 200
+    expected_ids = [2, 21] if resource == "groups" else []
+    assert [row["id"] for row in response.context[resource]] == expected_ids
 
 
 @pytest.mark.parametrize("sort_direction", ["asc", "desc"])

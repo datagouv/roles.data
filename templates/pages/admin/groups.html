@@ -24,7 +24,7 @@
 {% set sort_keys = ['id', 'name', none, 'user_count', 'created_at', 'updated_at'] %}
 
 <div class="fr-container">
-    {{ list_search('/admin/groups/', 'Rechercher un groupe par ID ou nom', search, sort_by, sort_direction) }}
+    {{ list_search('/admin/groups/', 'Rechercher un groupe par ID, nom ou SIRET', search, sort_by, sort_direction) }}
     {{ data_table(headers, groups, formatter, sort_keys, sort_by, sort_direction, request) }}
 </div>
 
